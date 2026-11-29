@@ -8527,6 +8527,9 @@
                 "type": "string"
               },
               {
+                "type": "boolean"
+              },
+              {
                 "type": "null"
               }
             ],
@@ -13518,12 +13521,15 @@
       },
       "ConfigGetResult": {
         "additionalProperties": false,
-        "description": "Union of every getter's payload: ``value`` for the simple words, ``config`` for ``full``,\n``mtime`` / ``mcp_rev`` for the poller, ``model`` / ``provider`` / ``providers`` for ``provider``,\n``home`` / ``display`` for ``profile``, ``cwd`` / ``branch`` for ``project``, ``prompt``.",
+        "description": "Union of every getter's payload: ``value`` for the simple words, ``config`` for ``full``,\n``mtime`` / ``mcp_rev`` for the poller, ``model`` / ``provider`` / ``providers`` for ``provider``,\n``home`` / ``display`` for ``profile``, ``cwd`` / ``branch`` for ``project``, ``prompt``.\n``value`` is a bool only for ``daybreak`` (the on/off switch Desktop reads as ``value === true``).",
         "properties": {
           "value": {
             "anyOf": [
               {
                 "type": "string"
+              },
+              {
+                "type": "boolean"
               },
               {
                 "type": "null"
@@ -29378,6 +29384,21 @@
           "description": {
             "title": "Description",
             "type": "string"
+          },
+          "default_platforms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Default Platforms"
           }
         },
         "required": [
@@ -41216,6 +41237,18 @@
               }
             ],
             "default": null
+          },
+          "prompt_cache_warm_until": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Prompt Cache Warm Until"
           }
         },
         "required": [
@@ -41779,6 +41812,18 @@
               }
             ],
             "default": null
+          },
+          "prompt_cache_warm_until": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Prompt Cache Warm Until"
           }
         },
         "title": "SessionUsagePayload",
@@ -42017,6 +42062,18 @@
               }
             ],
             "default": null
+          },
+          "cache_warm_until": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cache Warm Until"
           },
           "credits_lines": {
             "anyOf": [
@@ -48218,6 +48275,18 @@
               }
             ],
             "default": null
+          },
+          "cache_warm_until": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cache Warm Until"
           }
         },
         "title": "Usage",
