@@ -1,12 +1,14 @@
 import './portal-page-header.css'
 
 import { useStore } from '@nanostores/react'
+import { atom } from 'nanostores'
 import {
   type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -14,6 +16,7 @@ import {
   useState
 } from 'react'
 
+import { WorkspacePageHeaderHostContext } from '@/app/contrib/workspace-page-header'
 import { $openSheet, toggleShellSheet } from '@/app/shell/shell-sheet'
 import { TitlebarIcon } from '@/app/shell/titlebar-icon'
 import { Button } from '@/components/ui/button'
@@ -29,11 +32,13 @@ import { cn } from '@/lib/utils'
 
 interface PageHeaderProps extends Omit<ComponentProps<'header'>, 'title'> {
   title: ReactNode
-  /** One line under the H1 (a page description, an agent's status meta). */
+  /** One line under the H1 (a page's description). */
   description?: ReactNode
+  /** The page's trail (`PageBreadcrumb`), 8px above the H1 and inside the page top band. */
+  breadcrumb?: ReactNode
   /** A tile before the titles (the agent avatar); it spans the title and description rows. */
   leading?: ReactNode
-  /** A small line above the H1 (the agent's home path). */
+  /** A small line above the H1 (a page's own eyebrow; the agent page uses its breadcrumb instead). */
   eyebrow?: ReactNode
   /** A chip beside the H1, outside the heading's name (the agent's machine). */
   badge?: ReactNode
@@ -47,6 +52,7 @@ interface PageHeaderProps extends Omit<ComponentProps<'header'>, 'title'> {
 export function PageHeader({
   actions,
   badge,
+  breadcrumb,
   className,
   description,
   eyebrow,
@@ -58,24 +64,32 @@ export function PageHeader({
   const heading = <h1>{title}</h1>
 
   return (
-    <header className={cn('portal-page-header', className)} data-tabs={tabs ? '' : undefined} {...props}>
-      <div
-        className="portal-page-header-title"
-        data-eyebrow={eyebrow ? '' : undefined}
-        data-leading={leading ? '' : undefined}
-      >
-        {leading && <div className="portal-page-header-leading">{leading}</div>}
-        {eyebrow && <div className="portal-page-header-eyebrow">{eyebrow}</div>}
-        {badge ? (
-          <div className="portal-page-header-name">
-            {heading}
-            {badge}
-          </div>
-        ) : (
-          heading
-        )}
-        {description && <div className="portal-page-header-description">{description}</div>}
-        {actions && <div className="portal-page-header-actions">{actions}</div>}
+    <header
+      className={cn('portal-page-header', className)}
+      data-breadcrumb={breadcrumb ? '' : undefined}
+      data-tabs={tabs ? '' : undefined}
+      {...props}
+    >
+      <div className="portal-page-header-block">
+        {breadcrumb}
+        <div
+          className="portal-page-header-title"
+          data-eyebrow={eyebrow ? '' : undefined}
+          data-leading={leading ? '' : undefined}
+        >
+          {leading && <div className="portal-page-header-leading">{leading}</div>}
+          {eyebrow && <div className="portal-page-header-eyebrow">{eyebrow}</div>}
+          {badge ? (
+            <div className="portal-page-header-name">
+              {heading}
+              {badge}
+            </div>
+          ) : (
+            heading
+          )}
+          {description && <div className="portal-page-header-description">{description}</div>}
+          {actions && <div className="portal-page-header-actions">{actions}</div>}
+        </div>
       </div>
       {tabs}
     </header>
@@ -95,6 +109,12 @@ interface PageStickyBarProps extends Omit<ComponentProps<'div'>, 'title'> {
   children?: ReactNode
 }
 
+let pageNavToggleMounts = 0
+
+/** True while the workspace page's PageStickyBar already supplies the compact page nav toggle.
+ *  Only bars inside the workspace pane count: a route tile stays mounted while hidden behind it. */
+export const $pageHasNavToggle = atom(false)
+
 /**
  * The one slim bar a scrolling page keeps at its top (DESIGN.md › Page header): the compact page
  * name once the H1 has gone, the tabs, and the search/filter controls. It is opaque and sits above
@@ -113,6 +133,21 @@ export function PageStickyBar({
 }: PageStickyBarProps) {
   const { t } = useI18n()
   const navOpen = useStore($openSheet) === 'nav'
+  const workspaceHosted = useContext(WorkspacePageHeaderHostContext)
+
+  useLayoutEffect(() => {
+    if (!workspaceHosted) {
+      return
+    }
+
+    pageNavToggleMounts += 1
+    $pageHasNavToggle.set(true)
+
+    return () => {
+      pageNavToggleMounts = Math.max(0, pageNavToggleMounts - 1)
+      $pageHasNavToggle.set(pageNavToggleMounts > 0)
+    }
+  }, [workspaceHosted])
 
   return (
     <div
